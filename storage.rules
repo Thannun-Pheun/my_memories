@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Photos are readable by anyone (the public gallery renders them directly from
+// Storage download URLs). Uploading, replacing and deleting require a signed-in
+// account, and uploads are capped at the same 300 MB the admin form allows.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /photos/{allPaths=**} {
+      allow read: if true;
+
+      allow create, update: if request.auth != null
+        && request.resource.size < 300 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+
+      allow delete: if request.auth != null;
+    }
+  }
+}

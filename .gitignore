@@ -1,0 +1,21 @@
+# ---- Node / Vite ----
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# ---- Secrets: never commit these ----
+**/.env
+**/.env.local
+**/.env.production.local
+serviceAccountKey*.json
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# ---- Logs ----
+*.log
+logs/

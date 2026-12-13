@@ -1,0 +1,224 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --------------------------------------------------------------------------
+   Themes
+
+   Three palettes share one set of variable names, so every `bg-cream`,
+   `text-ink` or `border-rose-200` in the app re-skins itself when `data-theme`
+   changes on <html>. Values are raw RGB triplets so Tailwind's `/50` opacity
+   modifiers keep working (rgb(var(--ink) / 0.5)).
+
+   light — warm paper   · the default
+   dark  — plum charcoal, same rose accent
+   night — near-black and amber, muted for a dark room at 2 a.m.
+   -------------------------------------------------------------------------- */
+@layer base {
+  :root,
+  [data-theme='light'] {
+    color-scheme: light;
+    --cream: 255 253 248;
+    --paper: 250 245 238;
+    --surface: 255 255 255;
+    /* Dialog panels. On light the scrim already separates the panel from the
+       page, so it stays paper-coloured; the dark themes lift it instead. */
+    --panel: 255 253 248;
+    --ink: 61 50 54;
+    --ink-soft: 107 92 98;
+    --ink-faint: 122 107 113;
+    --rose-50: 253 242 245;
+    --rose-100: 251 227 234;
+    --rose-200: 246 198 213;
+    --rose-300: 238 159 184;
+    --rose-400: 226 124 156;
+    --rose-500: 217 105 138;
+    --rose-600: 196 83 115;
+    --rose-700: 162 63 91;
+    --blush: 247 221 228;
+    --lavender: 231 225 244;
+    --peach: 251 230 212;
+    --sage: 221 232 220;
+    --scrim: 45 34 40;
+    --shadow: 61 50 54;
+    /* Solid actions. White on rose-500 only reads 3.3:1, so the button carries
+       its own darker rose and its own foreground colour per theme. */
+    --brand: 180 68 100;
+    --brand-hover: 158 55 84;
+    --on-brand: 255 255 255;
+    --tone-indigo: 67 56 202;
+    --tone-amber: 180 83 9;
+    --tone-emerald: 4 120 87;
+    --glow-blush: 0.55;
+    --glow-lavender: 0.45;
+    --grain: 0.035;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --cream: 26 22 27;
+    --paper: 32 27 34;
+    --surface: 42 36 45;
+    /* One step brighter than `surface`: in dark a cream panel would vanish into
+       the page, so dialogs have to glow slightly. */
+    --panel: 54 46 58;
+    --ink: 243 237 239;
+    --ink-soft: 197 187 192;
+    --ink-faint: 162 150 157;
+    --rose-50: 55 35 44;
+    --rose-100: 74 46 58;
+    --rose-200: 98 59 75;
+    --rose-300: 170 98 122;
+    --rose-400: 208 114 144;
+    --rose-500: 233 128 159;
+    --rose-600: 245 167 189;
+    --rose-700: 252 205 219;
+    --blush: 62 41 51;
+    --lavender: 53 47 75;
+    --peach: 67 49 41;
+    --sage: 45 61 51;
+    --scrim: 8 5 9;
+    --shadow: 0 0 0;
+    /* A light rose with dark text: 6.5:1 against the plum background. */
+    --brand: 233 128 159;
+    --brand-hover: 245 167 189;
+    --on-brand: 26 22 27;
+    --tone-indigo: 168 180 252;
+    --tone-amber: 251 205 110;
+    --tone-emerald: 116 226 182;
+    --glow-blush: 0.35;
+    --glow-lavender: 0.3;
+    --grain: 0.05;
+  }
+
+  [data-theme='night'] {
+    color-scheme: dark;
+    --cream: 14 12 12;
+    --paper: 20 17 16;
+    --surface: 28 24 22;
+    --panel: 39 33 30;
+    --ink: 216 200 182;
+    --ink-soft: 170 154 140;
+    --ink-faint: 150 136 125;
+    --rose-50: 38 28 25;
+    --rose-100: 53 36 32;
+    --rose-200: 71 46 41;
+    --rose-300: 132 84 76;
+    --rose-400: 170 102 94;
+    --rose-500: 205 124 114;
+    --rose-600: 228 156 137;
+    --rose-700: 243 194 176;
+    --blush: 45 33 29;
+    --lavender: 41 37 49;
+    --peach: 49 39 29;
+    --sage: 34 43 35;
+    --scrim: 4 3 3;
+    --shadow: 0 0 0;
+    --brand: 205 124 114;
+    --brand-hover: 228 156 137;
+    --on-brand: 14 12 12;
+    --tone-indigo: 158 168 210;
+    --tone-amber: 214 184 122;
+    --tone-emerald: 130 190 160;
+    --glow-blush: 0.22;
+    --glow-lavender: 0.2;
+    --grain: 0.045;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-ink font-body antialiased;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgb(var(--blush) / var(--glow-blush)), transparent 45%),
+      radial-gradient(circle at 88% 0%, rgb(var(--lavender) / var(--glow-lavender)), transparent 40%);
+    background-attachment: fixed;
+    /* Only the shell animates: transitioning every node makes theme switching janky. */
+    transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  h1, h2, h3 {
+    @apply font-display text-ink;
+  }
+
+  /* Respect the visitor's motion preference — animation is decoration, not content. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  ::selection {
+    @apply bg-rose-200 text-ink;
+  }
+}
+
+@layer components {
+  .page-shell {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-widest2 text-rose-500;
+  }
+
+  .surface {
+    @apply rounded-card border border-ink/5 bg-surface/80 shadow-card backdrop-blur-sm;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium
+           transition-all duration-200 ease-soft focus:outline-none focus-visible:ring-2
+           focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-cream
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand text-on-brand shadow-card hover:bg-brand-hover hover:shadow-lift;
+  }
+
+  .btn-ghost {
+    @apply btn border border-ink/10 bg-surface/70 text-ink-soft hover:border-rose-300 hover:text-rose-600;
+  }
+
+  .btn-quiet {
+    @apply btn text-ink-soft hover:bg-rose-50 hover:text-rose-600;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-faint;
+  }
+
+  .field-input {
+    @apply w-full rounded-xl border border-ink/10 bg-surface px-3.5 py-2.5 text-sm text-ink
+           placeholder:text-ink-faint/70 focus:border-rose-300 focus:outline-none
+           focus:ring-2 focus:ring-rose-200/60;
+  }
+
+  .field-error {
+    @apply mt-1 text-xs text-rose-600;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs
+           font-medium text-rose-600 ring-1 ring-inset ring-rose-100;
+  }
+
+  /* Paper grain: a barely-there texture so flat colour never looks digital.
+     Slightly stronger on the dark themes, where noise reads as depth. */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--grain, 0.035);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
