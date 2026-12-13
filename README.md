@@ -143,8 +143,8 @@ firebase.json       rules + Hosting config (frontend/dist, SPA rewrites)
 frontend/.env.example   the six VITE_FIREBASE_* keys to copy into .env.local
 
 docs/
-  01-requirements.md  02-architecture.md  03-database-erd.md  sql/  screenshots/
-  (the three .md files describe the retired Spring Boot design — history, not the current app)
+  01-requirements.md  02-architecture.md  03-database-erd.md
+  (these describe the retired Spring Boot design — history, not the current app)
 archive/
   legacy-backend.tar.gz   the deleted backend/ folder, if you ever need it
   photos/2026/12/         the five photos uploaded before Firebase
