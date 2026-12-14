@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { HeartMark } from '../common/Layout'
+import HeartMark from '../common/HeartMark'
 import ThemeToggle from '../common/ThemeToggle'
 
 const NAV = [

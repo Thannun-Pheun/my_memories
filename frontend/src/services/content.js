@@ -1,5 +1,6 @@
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { auth, storage } from '../lib/firebase'
+import { OUR_DATES } from '../data/ourDates'
 import {
   COLLECTIONS as C,
   createRow,
@@ -199,8 +200,39 @@ export const messages = {
   remove: (id) => deleteRow(C.messages, id),
 }
 
+const readDates = () => readAll(C.specialDates, { order: 'eventDate', direction: 'asc' })
+
+/** Month and day only, so a row saved under a different year still wins. */
+function monthDay(value) {
+  return String(value ?? '').slice(5, 10)
+}
+
+/** A date and its type, ignoring the year: the key a built-in is matched on. */
+function dateKey(date) {
+  return `${date.type}:${monthDay(date.eventDate)}`
+}
+
 export const specialDates = {
-  list: () => readAll(C.specialDates, { order: 'eventDate', direction: 'asc' }),
+  /** What the admin table edits: only rows that really exist in Firestore. */
+  list: readDates,
+
+  /**
+   * What the public cards render: the saved rows plus the dates kept in
+   * src/data/ourDates.js. A saved date of the same type on the same day of the
+   * year replaces its built-in card, so nothing is ever shown twice.
+   */
+  display: async () => {
+    const rows = await readDates()
+    const savedKeys = new Set(rows.map(dateKey))
+    const missing = OUR_DATES.filter((date) => !savedKeys.has(dateKey(date)))
+
+    // Calendar order, not year order: February, August, November reads better
+    // than whichever date happens to be the oldest.
+    return [...rows, ...missing].sort((a, b) =>
+      monthDay(a.eventDate).localeCompare(monthDay(b.eventDate)),
+    )
+  },
+
   get: (id) => readOne(C.specialDates, id),
   create: (payload) => createRow(C.specialDates, payload),
   update: (id, payload) => updateRow(C.specialDates, id, payload),

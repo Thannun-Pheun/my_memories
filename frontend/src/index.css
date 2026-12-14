@@ -222,3 +222,65 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
+
+/* --------------------------------------------------------------------------
+   Falling hearts
+
+   A decorative field of hearts drifting down. The layer is fixed and sits at
+   z-index -1, which puts it above the page wash painted on <body> but below
+   every card, so text is never covered. Nothing here can be clicked or focused:
+   the whole layer is pointer-events: none and aria-hidden in the markup.
+
+   Per-heart geometry and timing arrive as the custom properties below, set by
+   components/common/HeartRain.jsx. Only transform and opacity animate, so the
+   browser can keep this on the compositor.
+   -------------------------------------------------------------------------- */
+.heart-rain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heart-rain__heart {
+  position: absolute;
+  top: -10vh;
+  display: block;
+  opacity: 0;
+  animation: heartFall var(--fall-duration, 14s) linear var(--fall-delay, 0s) infinite both;
+  will-change: transform, opacity;
+}
+
+@keyframes heartFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-8deg);
+  }
+  8%,
+  92% {
+    opacity: var(--fall-opacity, 0.35);
+  }
+  50% {
+    transform: translate3d(var(--fall-sway, 20px), 55vh, 0) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--fall-sway, 20px) * -0.4), 115vh, 0) rotate(-6deg);
+  }
+}
+
+/* Half the field on phones: less sky to fill, less battery to spend. */
+@media (max-width: 640px) {
+  .heart-rain__heart:nth-child(n + 12) {
+    display: none;
+  }
+}
+
+/* The global reduced-motion rule only shortens durations, which would leave the
+   hearts parked at the bottom of the screen — remove the layer instead. */
+@media (prefers-reduced-motion: reduce) {
+  .heart-rain {
+    display: none;
+  }
+}

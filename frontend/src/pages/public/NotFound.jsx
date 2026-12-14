@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Home as HomeIcon } from 'lucide-react'
-import { HeartMark } from '../../components/common/Layout'
+import HeartMark from '../../components/common/HeartMark'
 
 export default function NotFound() {
   return (

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowRight, CalendarHeart, Images, Quote } from 'lucide-react'
@@ -6,28 +6,15 @@ import useFetch from '../../hooks/useFetch'
 import { photos as photoApi, specialDates as dateApi } from '../../services/content'
 import { EmptyState, ErrorState, Loader } from '../../components/common/Feedback'
 import PhotoCard, { PolaroidCard } from '../../components/public/PhotoCard'
-import Countdown from '../../components/public/Countdown'
 import Lightbox from '../../components/public/Lightbox'
-import { nextOccurrence } from '../../utils/format'
+import SpecialDateCard from '../../components/public/SpecialDateCard'
 
 export default function Home() {
   const featured = useFetch(() => photoApi.featured(), [])
-  const dates = useFetch(() => dateApi.list(), [])
+  const dates = useFetch(() => dateApi.display(), [])
   const [active, setActive] = useState(null)
 
   const openPhoto = (photo) => setActive(photo)
-
-  const upcoming = useMemo(() => {
-    const list = dates.data || []
-    if (list.length === 0) return null
-    return list
-      .map((item) => ({
-        ...item,
-        when: item.recurring ? nextOccurrence(item.eventDate) : new Date(`${item.eventDate}T00:00:00`),
-      }))
-      .filter((item) => item.when && item.when >= new Date(new Date().toDateString()))
-      .sort((a, b) => a.when - b.when)[0] || null
-  }, [dates.data])
 
   return (
     <>
@@ -47,10 +34,10 @@ export default function Home() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.08 }}
-            className="mt-4 font-display text-4xl leading-tight sm:text-6xl"
+            className="mt-4 font-display text-3xl leading-tight sm:text-5xl lg:text-6xl"
           >
             Our Little World
-            <span className="ml-2 align-middle text-2xl text-rose-400 sm:text-3xl">❤️</span>
+            <span className="ml-2 align-middle text-xl text-rose-400 sm:text-2xl lg:text-3xl">❤️</span>
           </motion.h1>
 
           <motion.p
@@ -79,26 +66,35 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Countdown teaser ─────────────────────────────────── */}
-      {upcoming && (
-        <section className="page-shell mt-14">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="surface grain relative flex flex-col items-center gap-4 overflow-hidden p-7 text-center sm:flex-row sm:justify-between sm:text-left"
+      {/* ── Special dates ─────────────────────────────────────── */}
+      <section className="page-shell mt-14">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">Days that mean something</p>
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl">
+              Our birthdays, and the day it started
+            </h2>
+          </div>
+          <Link
+            to="/special-dates"
+            className="hidden items-center gap-1 text-sm text-rose-500 transition hover:gap-2 hover:text-rose-600 sm:inline-flex"
           >
-            <div>
-              <p className="eyebrow inline-flex items-center gap-1.5">
-                <CalendarHeart className="h-3.5 w-3.5" /> Coming up
-              </p>
-              <h2 className="mt-1.5 font-display text-2xl">{upcoming.title}</h2>
-            </div>
-            <Countdown target={upcoming.when.toISOString()} />
-          </motion.div>
-        </section>
-      )}
+            All dates <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        {dates.loading && <Loader label="Counting the days…" />}
+        {dates.error && (
+          <ErrorState message={dates.error.message} onRetry={dates.reload} />
+        )}
+        {dates.data?.length > 0 && (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {dates.data.map((item, index) => (
+              <SpecialDateCard key={item.id} item={item} index={index} />
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* ── Featured photos ──────────────────────────────────── */}
       <section className="page-shell mt-16">
@@ -138,10 +134,12 @@ export default function Home() {
               ))}
             </div>
 
-            {/* a small polaroid strip, for texture */}
-            <div className="mt-10 grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-5">
+            {/* two solid rows on phones, one five-wide strip on desktop */}
+            <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
               {featured.data.slice(0, 5).map((photo, index) => (
-                <PolaroidCard key={`p-${photo.id}`} photo={photo} index={index} onOpen={openPhoto} />
+                <div key={`p-${photo.id}`} className={index === 4 ? 'hidden lg:block' : ''}>
+                  <PolaroidCard photo={photo} index={index} onOpen={openPhoto} />
+                </div>
               ))}
             </div>
           </>
@@ -149,7 +147,7 @@ export default function Home() {
       </section>
 
       {/* ── Quick navigation ─────────────────────────────────── */}
-      <section className="page-shell mt-20 grid gap-5 sm:grid-cols-3">
+      <section className="page-shell mt-20 grid grid-cols-1 gap-5 sm:grid-cols-3">
         {[
           {
             to: '/story',

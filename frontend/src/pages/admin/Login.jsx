@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Eye, EyeOff, Loader2, LockKeyhole } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { HeartMark } from '../../components/common/Layout'
+import HeartMark from '../../components/common/HeartMark'
 import ThemeToggle from '../../components/common/ThemeToggle'
 
 export default function Login() {
